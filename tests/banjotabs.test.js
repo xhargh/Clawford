@@ -73,3 +73,11 @@ test("the five exercises validated in BanjoTabs match the current producer byte 
   };
   assert.deepEqual(fixtures, JSON.parse(readFileSync(new URL("./fixtures/clawford.json", import.meta.url), "utf8")));
 });
+
+test("practice offers an explicit safe new tab and an independent file download", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /<button[^>]+id="practice-banjotabs"[^>]+aria-haspopup="dialog"[^>]*>Practice in BanjoTabs/);
+  assert.match(html, /<input id="banjotabs-url" type="url"/);
+  assert.match(html, /<a id="banjotabs-open" target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /<a id="banjotabs-file" download="[^"]+\.btab"/);
+});

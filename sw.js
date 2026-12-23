@@ -7,7 +7,7 @@
 // changes — no manual bump needed. The placeholder below is only used for
 // local/dev serving (npx serve, opening index.html directly, etc).
 
-const CACHE_VERSION = "clawford-dev-5";
+const CACHE_VERSION = "clawford-dev-6";
 
 const APP_SHELL = [
   "./",
@@ -21,6 +21,7 @@ const APP_SHELL = [
   "js/app.js",
   "js/accompaniment.js",
   "js/banjotabs.js",
+  "js/banjotabs-ui.js",
   "js/audio/player.js",
   "js/audio/synth.js",
   "js/audio/microphone-session.js",

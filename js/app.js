@@ -1,3 +1,4 @@
+import { mountBanjoTabs } from "./banjotabs-ui.js";
 import { playAlongStroke } from "./accompaniment.js";
 import { renderChordBoardWithShape, renderScaleBoard } from "./fretboard-renderer.js";
 import { generateNotes } from "./mapping.js";
@@ -143,6 +144,9 @@ let playAlongSubdivision = PATTERNS[2].subdivision;
 let playAlongGrouping = PATTERNS[2].grouping || [];
 let playAlongProgressionId = PRESET_PROGRESSIONS[0].id;
 let playAlongBpmSetting = 90;
+const practiceButton = mountBanjoTabs(document, () => {
+  if (state.view === "play-along") stopPlayAlong();
+});
 let playAlongTick = 0;
 let playAlongVisualTick = -1;
 let playAlongClockTick = 0;
@@ -661,6 +665,27 @@ function render() {
     ? generateScaleBoardNotes(tuning, chordRoot, fretboardScale, { displayMaxFret: fretboardFrets, selectedFretsByString })
     : generateChordBoardNotes(tuning, chordRoot.pitchClass, chordQuality.id, { minDisplayFret: fretboardFrets, selectedFretsByString, selectedShape: importedShape });
   selectedTonesByString = importedShape ? selectedToneMap(fretboardBoard, importedShape, tuning) : new Map(fretboardBoard.tones.filter((tone) => tone.isSelected).map((tone) => [tone.string, tone]));
+
+  // Read live controls on click. Pattern edits do not re-render the workspace.
+  practiceButton(state.view, () => {
+    if (state.view === "play-along") {
+      const progression = PRESET_PROGRESSIONS.find(p => p.id === playAlongProgressionId) || PRESET_PROGRESSIONS[0];
+      return {
+        title: playAlongPatternName + " in " + key.value, tuning, bpm: playAlongBpmSetting,
+        pattern: currentPattern(), chords: resolveProgression(progression, state.key)
+      };
+    }
+    const base = { tuning, bpm: state.metronomeTpm };
+    if (state.view === "notation") {
+      return { ...base, title, positions: notes.flatMap(n => n.positions) };
+    }
+    if (fretboardScale) {
+      return { ...base, title: chordRoot.value + " " + fretboardScale.name,
+        positions: [...fretboardBoard.tones].sort((a, b) => a.midi - b.midi) };
+    }
+    const chord = chordRoot.value + chordQuality.symbol;
+    return { ...base, title: chord + " — " + tuning.name, chord, shape: [...selectedTonesByString.values()] };
+  });
 
   notationOutput.replaceChildren(renderNotation(notes, title, { ...state, tuning, keySignature: keySignatureFor(key, scale), clef: instrument.clef }));
   fretboardOutput.replaceChildren(fretboardScale

@@ -99,7 +99,10 @@
 
 
     <section id="workspace" class="output-panel" aria-labelledby="workspace-title" tabindex="-1">
-      <div class="workspace-heading"><h2 id="workspace-title">Notation</h2></div>
+      <div class="workspace-heading">
+        <h2 id="workspace-title">Notation</h2>
+        <button type="button" id="practice-banjotabs" aria-haspopup="dialog" hidden>Practice in BanjoTabs</button>
+      </div>
       <p id="workspace-hint" class="workspace-hint">Select a note to hear it. Explore where it lives on each string.</p>
       <div id="notation-output" class="diagram-frame"></div>
       <div id="fretboard-output" class="diagram-frame"></div>
@@ -109,6 +112,19 @@
        <div id="play-along-output" class="play-along-output" hidden></div>
     </section>
   </main>
+  <dialog id="banjotabs-dialog" aria-labelledby="banjotabs-title">
+    <form method="dialog">
+      <h2 id="banjotabs-title">Practice in BanjoTabs</h2>
+      <button type="submit" aria-label="Close">×</button>
+    </form>
+    <p id="banjotabs-summary"></p>
+    <label for="banjotabs-url">BanjoTabs web address
+      <input id="banjotabs-url" type="url" autocomplete="off" spellcheck="false">
+    </label>
+    <p id="banjotabs-status" role="status"></p>
+    <a id="banjotabs-open" target="_blank" rel="noopener noreferrer" hidden>Open Practice 3D</a>
+    <a id="banjotabs-file" download="Clawford.btab" hidden>Download .btab</a>
+  </dialog>
   <script type="module" src="js/app.js"></script>
   <script>
     if ("serviceWorker" in navigator) {

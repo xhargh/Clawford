@@ -281,3 +281,24 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.workspace-heading { flex-wrap: wrap; gap: 8px; }
+#practice-banjotabs, #banjotabs-dialog a {
+  min-height: 44px; padding: 11px 15px; border-radius: 9px; font-weight: 700;
+  text-align: center; text-decoration: none; font-size: 1rem;
+}
+#practice-banjotabs { color: var(--accent); background: var(--accent-pale); border: 1px solid var(--line); }
+#banjotabs-dialog {
+  width: min(27rem, 94vw); border: 1px solid var(--line); border-radius: 16px;
+  padding: clamp(16px, 4vw, 24px); background: var(--paper); color: var(--ink); overflow-wrap: anywhere;
+}
+#banjotabs-dialog::backdrop { background: rgb(20 35 27 / 55%); }
+#banjotabs-dialog form { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#banjotabs-dialog h2 { font-size: 1.35rem; }
+#banjotabs-dialog button { min-width: 44px; height: 44px; background: transparent; border: 0; color: var(--ink); font-size: 1.6rem; }
+#banjotabs-dialog input { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 1rem; }
+#banjotabs-dialog p { margin: 8px 0 20px; line-height: 1.45; }
+#banjotabs-status { color: var(--muted); font-size: .94rem; }
+#banjotabs-dialog a { display: block; margin-top: 8px; }
+#banjotabs-open { color: white; background: var(--accent); }
+#banjotabs-file { background: var(--accent-pale); }

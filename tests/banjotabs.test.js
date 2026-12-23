@@ -54,3 +54,22 @@ test("links use only the fragment, preserve Unicode, reject unsafe targets and f
     assert.throws(() => practiceLink(bad, source), /URL/);
   }
 });
+
+import { readFileSync } from "node:fs";
+import { generateNotes } from "../js/mapping.js";
+import { getKey, getScale } from "../js/scales.js";
+
+test("the five exercises validated in BanjoTabs match the current producer byte for byte", () => {
+  const scale = generateNotes({ tuning, key: getKey("G"), scale: getScale("major"), fifthMode: "open" });
+  const fixtures = {
+    scale: exerciseSource({ ...base, positions: scale.flatMap(n => n.positions) }),
+    chord: exerciseSource({ ...base, chord: "C", shape: [2, 1, 0, 2].map((fret, i) => ({ string: i + 1, fret })) }),
+    bumDitty: exercise("clawhammer-bum-ditty-2-4"),
+    forward: exercise("roll-forward"),
+    custom: exerciseSource({ ...base, chords: ["G", "C"], pattern: {
+      instrument: "banjo5-clawhammer", meter: { numerator: 6, denominator: 8 },
+      subdivision: 3, steps: ["N", "-", "B", "T", "N", "T"]
+    } })
+  };
+  assert.deepEqual(fixtures, JSON.parse(readFileSync(new URL("./fixtures/clawford.json", import.meta.url), "utf8")));
+});

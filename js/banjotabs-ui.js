@@ -12,7 +12,6 @@ export function mountBanjoTabs(document, onLaunch) {
   const file = dialog.querySelector("#banjotabs-file");
   let selection;
   let source;
-  target.value = new URL("../banjotabs/banjotabs.html", document.baseURI).href;
   try { target.value = localStorage.getItem(storageKey) || target.value; } catch { /* Storage is optional. */ }
 
   function updateLink() {

@@ -19,11 +19,10 @@ The new tab opens stopped. Press Play to hear it or close Practice 3D to
 edit the score. **Download .btab** works offline, with a different browser
 or when the link is too long. Open that file in BanjoTabs and choose Practice 3D.
 
-For local testing, serve Clawford from `/clawford/` and place the built
-BanjoTabs HTML at `/banjotabs/banjotabs.html` on the same server. This is
-the default sibling path. You can enter another trusted HTTP(S) destination
-in the dialog. The address is remembered on launch if browser storage is
-available. Use a BanjoTabs build with [practice links](https://github.com/xhargh/BanjoTabs/issues/38).
+The default address is [https://www.xhargh.se/BanjoTabs](https://www.xhargh.se/BanjoTabs).
+For local testing or another installation, enter the full HTTP(S) address
+of your BanjoTabs build in the dialog. Clawford remembers the address on
+launch if browser storage is available. Use a BanjoTabs build with [practice links](https://github.com/xhargh/BanjoTabs/issues/38).
 
 - Notation exports the displayed positions in note order. Fretboard exports
   the chosen chord fingering or the scale positions in ascending pitch order.

@@ -11,6 +11,43 @@ It renders a translation between standard music notation and instrument
 positions (string + fret), for a chosen key/scale or chord, and supports
 both a notation view and a fretboard view.
 
+## Practice in BanjoTabs
+
+Choose **Practice in BanjoTabs** beside the Notation, Fretboard or Play along
+heading. Check the BanjoTabs web address and select **Open Practice 3D**.
+The new tab opens stopped. Press Play to hear it or close Practice 3D to
+edit the score. **Download .btab** works offline, with a different browser
+or when the link is too long. Open that file in BanjoTabs and choose Practice 3D.
+
+For local testing, serve Clawford from `/clawford/` and place the built
+BanjoTabs HTML at `/banjotabs/banjotabs.html` on the same server. This is
+the default sibling path. You can enter another trusted HTTP(S) destination
+in the dialog. The address is remembered on launch if browser storage is
+available. Use a BanjoTabs build with [practice links](https://github.com/xhargh/BanjoTabs/issues/38).
+
+- Notation exports the displayed positions in note order. Fretboard exports
+  the chosen chord fingering or the scale positions in ascending pitch order.
+  Both use the metronome tempo. Scales use quarter notes with rests to fill
+  the final bar. A chord is a single brushed bar.
+- Play along exports one pass through the selected progression using the
+  current tempo, meter, step grid, string targets, right-hand pattern and
+  brush order. Silent steps and absent targets stay silent. Compound meters
+  use a dotted-quarter beat. Use BanjoTabs for looping and count-in.
+- BanjoTabs supplies its own sounds, dynamics and sustain. Clawford's
+  individual velocity accents are not encoded. Bass has no corresponding
+  BanjoTabs instrument profile.
+
+### Link contract
+
+Use `#v=1&mode=practice-3d&tab=<payload>` with editable btab 1.0 text
+encoded as UTF-8 and unpadded Base64URL. This is independent of Clawford's
+settings query. The exercise stays in the fragment. Clawford does not upload
+it. Anyone with the link and scripts on the destination page can read it.
+Links of 10 KiB or more use the download instead. BanjoTabs rejects payloads
+over 256 KiB decoded. Both projects keep the same five exercises in
+`tests/fixtures/clawford.json`. Check exported bytes here and playback in
+BanjoTabs whenever those fixtures change.
+
 ## Background
 
 Clawford started as a learning project. I wanted to deepen my understanding

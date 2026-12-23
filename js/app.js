@@ -1,7 +1,8 @@
+import { playAlongStroke } from "./accompaniment.js";
 import { renderChordBoardWithShape, renderScaleBoard } from "./fretboard-renderer.js";
 import { generateNotes } from "./mapping.js";
 import { renderNotation } from "./notation-renderer.js";
-import { CHORD_QUALITIES, findChordVoicing, generateChordBoardNotes, getChordQuality, hasChordVoicing } from "./chords.js";
+import { CHORD_QUALITIES, generateChordBoardNotes, hasChordVoicing } from "./chords.js";
 import { INSTRUMENTS, getFretboardFrets, getInstrument } from "./instruments.js";
 import { CHROMATIC_SCALE, KEYS, SCALES, getKey, getScale, keySignatureFor } from "./scales.js";
 import { stateFromSources, stateToSearchParams, updateSettings } from "./state.js";
@@ -24,7 +25,7 @@ import { FUN_FACTS, funFactPresentation } from "./fun-facts.js";
 import { createEarTrainingSession, PitchAnswerGate } from "./ear-training.js";
 import { renderEarTrainingOutput } from "./ear-training-renderer.js";
 import { midiToPitch, pitchToMidi } from "./pitch.js";
-import { PATTERNS, PRESET_PROGRESSIONS, actionsForInstrument, bassNoteForChord, beatsPerMeasure, chordNotesFromShape, customPatternFamily, cyclePatternStep, meterStepCount, parseChordSymbol, patternForInstrument, patternNoteIndexes, patternNoteVelocity, patternPlaybackProfile, playAlongPosition, playAlongSubdivisionSchedule, playAlongTickState, progressionLabel, resolveProgression, stepsPerBeat } from "./play-along.js";
+import { PATTERNS, PRESET_PROGRESSIONS, actionsForInstrument, beatsPerMeasure, customPatternFamily, cyclePatternStep, meterStepCount, parseChordSymbol, patternForInstrument, playAlongPosition, playAlongSubdivisionSchedule, playAlongTickState, progressionLabel, resolveProgression, stepsPerBeat } from "./play-along.js";
 import { renderPlayAlongOutput } from "./play-along-renderer.js";
 import { getChordShapes, getPreferredChordShape } from "./chord-shapes.js";
 import { TOOL_CATEGORIES, TOOLS, getTool } from "./tools.js";
@@ -924,63 +925,19 @@ function playAlongAudioStep(when, tick = playAlongTick, stepDuration) {
   const position = playAlongPosition(tick, chords.length, playAlongSteps.length, playAlongMeter, playAlongSubdivision);
   const chordSymbol = chords[position.chordIndex];
   const tuning = tunings.find((item) => item.id === state.tuning) || tunings[0];
-  const chord = chordVoicing(chordSymbol, playAlongPatternFamily !== "strum");
-  if (!chord.length) return;
-  const action = playAlongSteps[position.stepIndex];
-  const targets = playAlongTargets[position.stepIndex];
-  if (playAlongPatternFamily === "bass" && action !== "-") {
-    const note = bassNoteForChord(chordSymbol, action, tuning);
-    const profile = patternPlaybackProfile(action, { stepDuration, noteCount: 1 });
-    void audioPlayer.playNotes([{ ...note, velocity: patternNoteVelocity(action, 0, 1, playAlongAccents[position.stepIndex] || 1), duration: profile.duration }], { spread: profile.spread, when });
-    return;
-  }
-  const indexes = patternNoteIndexes(action, playAlongPatternFamily, chord.length, targets, chord);
-  const profile = patternPlaybackProfile(action, { stepDuration, noteCount: indexes.length });
-  const notes = indexes.map((index, noteIndex) => chord[index]).filter(Boolean).map((note, noteIndex) => ({
-    ...note,
-    velocity: patternNoteVelocity(action, noteIndex, indexes.length, playAlongAccents[position.stepIndex] || 1),
-    duration: profile.duration
-  }));
+  const { notes, spread } = playAlongStroke(tuning, chordSymbol, currentPattern(), position.stepIndex, stepDuration);
   if (!notes.length) return;
-  void audioPlayer.playNotes(notes, { spread: profile.spread, when }).catch((error) => {
+  void audioPlayer.playNotes(notes, { spread, when }).catch((error) => {
     playAlongError = error.message || "Unable to play accompaniment";
     renderPlayAlong();
   });
 }
 
-function chordVoicing(symbol, includeDrone = false) {
-  const { root, quality: qualityId } = parseChordSymbol(symbol);
-  const tuning = tunings.find((item) => item.id === state.tuning) || tunings[0];
-  const rootKey = getKey(root);
-  const quality = getChordQuality(qualityId);
-  const importedShape = getPreferredChordShape({ instrumentId: state.instrument, tuning, rootPitchClass: rootKey.pitchClass, qualityId });
-  if (importedShape) return chordNotesFromShape(importedShape, tuning, rootKey.pitchClass, includeDrone);
-  const voicing = findChordVoicing(tuning, rootKey.pitchClass, qualityId);
-  if (voicing) {
-    let rootSeen = false;
-    const notes = voicing.notes.map((note) => {
-      const midi = pitchToMidi(tuning.strings.find((string) => string.number === note.string).pitch) + note.fret;
-      const role = chordRoleForMidi(midi, rootKey.pitchClass, rootSeen);
-      if (role === "root") rootSeen = true;
-      return { midi, string: note.string, duration: 0.35, role };
-    });
-    if (includeDrone && tuning.strings.some((string) => string.kind === "drone")) {
-      const drone = tuning.strings.find((string) => string.kind === "drone");
-      notes.push({ midi: pitchToMidi(drone.pitch), string: drone.number, duration: 0.35, role: chordRoleForMidi(pitchToMidi(drone.pitch), rootKey.pitchClass) });
-    }
-    return notes.sort((a, b) => a.string - b.string);
-  }
-  return quality.intervals.map((interval, index) => {
-    const midi = pitchToMidi(`${root}3`) + interval;
-    return { midi, string: index + 1, duration: 0.35, role: chordRoleForMidi(midi, rootKey.pitchClass) };
-  });
-}
-
-function chordRoleForMidi(midi, rootPitchClass, rootSeen = false) {
-  const interval = (midi - rootPitchClass) % 12;
-  if (interval === 0) return rootSeen ? "octave" : "root";
-  if (interval === 7) return "fifth";
-  return null;
+function currentPattern() {
+  return {
+    instrument: playAlongPatternFamily, meter: playAlongMeter, subdivision: playAlongSubdivision,
+    steps: playAlongSteps, targets: playAlongTargets, accents: playAlongAccents
+  };
 }
 
 function renderEarTraining(tuning) {

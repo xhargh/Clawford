@@ -19,6 +19,8 @@ const APP_SHELL = [
   "css/backstory.css",
   "css/print.css",
   "js/app.js",
+  "js/accompaniment.js",
+  "js/banjotabs.js",
   "js/audio/player.js",
   "js/audio/synth.js",
   "js/audio/microphone-session.js",
